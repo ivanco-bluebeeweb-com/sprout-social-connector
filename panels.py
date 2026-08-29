@@ -91,7 +91,7 @@ async def sproutsocial_sidebar(ctx, **kwargs) -> object:
         ui.Text("Sprout Social", variant="heading"),
         _connections_section(connections),
         ui.Divider(),
-        ui.Stack(direction="v", gap=2, style={"width": "100%"}, children=[
+        ui.Stack(direction="v", gap=2, children=[
             _connect_form(),
             _help_modal(),
         ]),
