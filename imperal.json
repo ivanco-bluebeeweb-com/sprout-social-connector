@@ -1,0 +1,709 @@
+{
+  "manifest_schema_version": 3,
+  "sdk_version": "5.13.0",
+  "app_id": "sprout-social-connector",
+  "version": "0.1.0",
+  "name": "Sprout Social",
+  "description": "Connect your own Sprout Social account (API token) to manage social profiles, publishing, messages, and analytics.",
+  "icon": "icon.svg",
+  "actions_explicit": true,
+  "system": false,
+  "capabilities": [
+    "sproutsocial:read",
+    "sproutsocial:write"
+  ],
+  "tools": [
+    {
+      "name": "connect_sproutsocial",
+      "description": "Connect your own Sprout Social account by saving its API token, after checking it actually works.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "create:connection"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "label": {
+            "default": "",
+            "description": "A friendly name for this account, e.g. 'Marketing team'.",
+            "title": "Label",
+            "type": "string"
+          },
+          "access_token": {
+            "description": "Your Sprout Social API token (Account Settings > API Token Management).",
+            "title": "Access Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "access_token"
+        ],
+        "title": "ConnectSproutSocialParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "label": {
+            "default": "",
+            "title": "Label",
+            "type": "string"
+          },
+          "customer_id": {
+            "default": "",
+            "title": "Customer Id",
+            "type": "string"
+          }
+        },
+        "title": "ConnectSproutSocialResult",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_sprout-social-connector_chat"
+    },
+    {
+      "name": "disconnect_sproutsocial",
+      "description": "Disconnect a Sprout Social account: deletes the saved API token. Nothing in Sprout Social itself is changed.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "delete:connection"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "description": "The connection id to disconnect, from list_connections.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connection_id"
+        ],
+        "title": "DisconnectSproutSocialParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "deleted": {
+            "default": false,
+            "title": "Deleted",
+            "type": "boolean"
+          },
+          "id": {
+            "default": "",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "title": "DeleteResult",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_sprout-social-connector_chat"
+    },
+    {
+      "name": "list_connections",
+      "description": "List the connected Sprout Social accounts.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {},
+        "title": "ListConnectionsParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "SproutSocialConnection": {
+            "properties": {
+              "id": {
+                "default": "",
+                "title": "Id",
+                "type": "string"
+              },
+              "label": {
+                "default": "",
+                "title": "Label",
+                "type": "string"
+              },
+              "customer_id": {
+                "default": "",
+                "title": "Customer Id",
+                "type": "string"
+              }
+            },
+            "title": "SproutSocialConnection",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "connections": {
+            "items": {
+              "$ref": "#/$defs/SproutSocialConnection"
+            },
+            "title": "Connections",
+            "type": "array"
+          }
+        },
+        "title": "ConnectionList",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_sprout-social-connector_chat"
+    },
+    {
+      "name": "list_profiles",
+      "description": "List connected social profiles (Facebook, Instagram, Twitter/X, LinkedIn, etc.) on the connected Sprout Social account.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Which saved Sprout Social account to use. Omit if only one is connected.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "title": "ListProfilesParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "Profile": {
+            "properties": {
+              "customer_profile_id": {
+                "default": 0,
+                "title": "Customer Profile Id",
+                "type": "integer"
+              },
+              "network_type": {
+                "default": "",
+                "title": "Network Type",
+                "type": "string"
+              },
+              "name": {
+                "default": "",
+                "title": "Name",
+                "type": "string"
+              },
+              "native_name": {
+                "default": "",
+                "title": "Native Name",
+                "type": "string"
+              },
+              "link": {
+                "default": "",
+                "title": "Link",
+                "type": "string"
+              }
+            },
+            "title": "Profile",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "profiles": {
+            "items": {
+              "$ref": "#/$defs/Profile"
+            },
+            "title": "Profiles",
+            "type": "array"
+          }
+        },
+        "title": "ProfileList",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_sprout-social-connector_chat"
+    },
+    {
+      "name": "list_messages",
+      "description": "List received/published messages for one or more connected social profiles.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Which saved Sprout Social account to use. Omit if only one is connected.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "customer_profile_ids": {
+            "description": "Profile ids to fetch messages for.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Customer Profile Ids",
+            "type": "array"
+          }
+        },
+        "title": "ListMessagesParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "Message": {
+            "properties": {
+              "id": {
+                "default": "",
+                "title": "Id",
+                "type": "string"
+              },
+              "text": {
+                "default": "",
+                "title": "Text",
+                "type": "string"
+              },
+              "created_time": {
+                "default": "",
+                "title": "Created Time",
+                "type": "string"
+              },
+              "perma_link": {
+                "default": "",
+                "title": "Perma Link",
+                "type": "string"
+              }
+            },
+            "title": "Message",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "messages": {
+            "items": {
+              "$ref": "#/$defs/Message"
+            },
+            "title": "Messages",
+            "type": "array"
+          }
+        },
+        "title": "MessageList",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_sprout-social-connector_chat"
+    },
+    {
+      "name": "create_outgoing_message",
+      "description": "Publish (or schedule) a new post to one or more connected social profiles.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "create:message"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Which saved Sprout Social account to use. Omit if only one is connected.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "customer_profile_ids": {
+            "description": "Which connected social profiles to publish to.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Customer Profile Ids",
+            "type": "array"
+          },
+          "text": {
+            "description": "The post text/caption to publish.",
+            "title": "Text",
+            "type": "string"
+          },
+          "scheduled_send_time": {
+            "default": "",
+            "description": "ISO 8601 datetime to schedule the post for. Omit to send now.",
+            "title": "Scheduled Send Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customer_profile_ids",
+          "text"
+        ],
+        "title": "CreateOutgoingMessageParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "id": {
+            "default": "",
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "default": "",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "title": "OutgoingMessageResult",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_sprout-social-connector_chat"
+    },
+    {
+      "name": "delete_outgoing_message",
+      "description": "Cancel a scheduled/queued outgoing message before it's sent.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "delete:message"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Which saved Sprout Social account to use. Omit if only one is connected.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "message_id": {
+            "description": "The scheduled/queued outgoing message id to cancel.",
+            "title": "Message Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message_id"
+        ],
+        "title": "DeleteOutgoingMessageParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "deleted": {
+            "default": false,
+            "title": "Deleted",
+            "type": "boolean"
+          },
+          "id": {
+            "default": "",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "title": "DeleteResult",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_sprout-social-connector_chat"
+    },
+    {
+      "name": "list_tags",
+      "description": "List tags configured on this Sprout Social account (organizing labels attachable to messages/campaigns).",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Which saved Sprout Social account to use. Omit if only one is connected.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "title": "ListTagsParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "Tag": {
+            "properties": {
+              "tag_id": {
+                "default": 0,
+                "title": "Tag Id",
+                "type": "integer"
+              },
+              "text": {
+                "default": "",
+                "title": "Text",
+                "type": "string"
+              },
+              "color": {
+                "default": "",
+                "title": "Color",
+                "type": "string"
+              }
+            },
+            "title": "Tag",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "tags": {
+            "items": {
+              "$ref": "#/$defs/Tag"
+            },
+            "title": "Tags",
+            "type": "array"
+          }
+        },
+        "title": "TagList",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_sprout-social-connector_chat"
+    },
+    {
+      "name": "create_tag",
+      "description": "Create a new tag on this Sprout Social account.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "create:tag"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Which saved Sprout Social account to use. Omit if only one is connected.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "text": {
+            "description": "The tag's display name.",
+            "title": "Text",
+            "type": "string"
+          },
+          "color": {
+            "default": "",
+            "description": "Hex color for the tag, e.g. '#FF5733'.",
+            "title": "Color",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "CreateTagParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "tag_id": {
+            "default": 0,
+            "title": "Tag Id",
+            "type": "integer"
+          },
+          "text": {
+            "default": "",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "title": "TagCreateResult",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_sprout-social-connector_chat"
+    },
+    {
+      "name": "get_profile_analytics",
+      "description": "Read analytics metrics (impressions, engagements, followers, etc.) for one or more connected social profiles over a date range.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Which saved Sprout Social account to use. Omit if only one is connected.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "customer_profile_ids": {
+            "description": "Which profiles to pull analytics for.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Customer Profile Ids",
+            "type": "array"
+          },
+          "metrics": {
+            "description": "Which metrics to fetch.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Metrics",
+            "type": "array"
+          },
+          "date_from": {
+            "description": "Start date, YYYY-MM-DD.",
+            "title": "Date From",
+            "type": "string"
+          },
+          "date_to": {
+            "description": "End date, YYYY-MM-DD.",
+            "title": "Date To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customer_profile_ids",
+          "date_from",
+          "date_to"
+        ],
+        "title": "GetProfileAnalyticsParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "AnalyticsRow": {
+            "properties": {
+              "customer_profile_id": {
+                "default": 0,
+                "title": "Customer Profile Id",
+                "type": "integer"
+              },
+              "metric_values": {
+                "additionalProperties": true,
+                "title": "Metric Values",
+                "type": "object"
+              }
+            },
+            "title": "AnalyticsRow",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/$defs/AnalyticsRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "title": "AnalyticsReport",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_sprout-social-connector_chat"
+    },
+    {
+      "name": "audit_sproutsocial_account",
+      "description": "Build one aggregated account overview for the connected Sprout Social account: total connected profiles broken down by network, and total configured tags.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Which saved Sprout Social account to use. Omit if only one is connected.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "title": "AuditSproutSocialAccountParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "total_profiles": {
+            "default": 0,
+            "title": "Total Profiles",
+            "type": "integer"
+          },
+          "profiles_by_network": {
+            "additionalProperties": true,
+            "title": "Profiles By Network",
+            "type": "object"
+          },
+          "total_tags": {
+            "default": 0,
+            "title": "Total Tags",
+            "type": "integer"
+          }
+        },
+        "title": "SproutSocialAccountReport",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_sprout-social-connector_chat"
+    }
+  ],
+  "signals": [],
+  "schedules": [],
+  "required_scopes": [],
+  "icon_size_bytes": 677,
+  "panels": [
+    {
+      "panel_id": "sproutsocial_sidebar",
+      "slot": "left",
+      "title": "",
+      "tree": {},
+      "icon": "",
+      "refresh": "manual",
+      "center_overlay": false
+    },
+    {
+      "panel_id": "sproutsocial_settings",
+      "slot": "center",
+      "title": "",
+      "tree": {},
+      "icon": "",
+      "refresh": "manual",
+      "center_overlay": false
+    }
+  ]
+}
