@@ -41,8 +41,8 @@ async def audit_sproutsocial_account(ctx, params: AuditSproutSocialAccountParams
         total_tags = len(tags)
     except ss.ClientFail:
         pass
-    return ActionResult.ok(SproutSocialAccountReport(
+    return ActionResult.success(SproutSocialAccountReport(
         total_profiles=len(profiles),
         profiles_by_network=by_network,
         total_tags=total_tags,
-    ))
+    )), summary="Sproutsocial account audit ready."

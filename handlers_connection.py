@@ -79,9 +79,9 @@ async def connect_sproutsocial(ctx, params: ConnectSproutSocialParams) -> Action
         "customer_id": customer_id,
     })
     await _save_connections(ctx, connections)
-    return ActionResult.ok(ConnectSproutSocialResult(
+    return ActionResult.success(ConnectSproutSocialResult(
         connection_id=conn_id, label=params.label or "Sprout Social account", customer_id=customer_id,
-    ))
+    )), summary="Sproutsocial connected."
 
 
 @chat.function(
@@ -95,7 +95,7 @@ async def disconnect_sproutsocial(ctx, params: DisconnectSproutSocialParams) -> 
     if len(remaining) == len(connections):
         return ActionResult.error("Connection not found.", code=ss.SS_NOT_FOUND)
     await _save_connections(ctx, remaining)
-    return ActionResult.ok(DeleteResult(deleted=True, id=params.connection_id))
+    return ActionResult.success(DeleteResult(deleted=True, id=params.connection_id)), summary="Sproutsocial disconnected."
 
 
 @chat.function(
@@ -105,7 +105,7 @@ async def disconnect_sproutsocial(ctx, params: DisconnectSproutSocialParams) -> 
 )
 async def list_connections(ctx, params: ListConnectionsParams) -> ActionResult:
     connections = await _load_connections(ctx)
-    return ActionResult.ok(ConnectionList(connections=[
+    return ActionResult.success(ConnectionList(connections=[
         SproutSocialConnection(id=c.get("id", ""), label=c.get("label", ""), customer_id=c.get("customer_id", ""))
         for c in connections
-    ]))
+    ])), summary="Connections listed."
