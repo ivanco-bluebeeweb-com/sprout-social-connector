@@ -45,4 +45,4 @@ async def audit_sproutsocial_account(ctx, params: AuditSproutSocialAccountParams
         total_profiles=len(profiles),
         profiles_by_network=by_network,
         total_tags=total_tags,
-    )), summary="Sproutsocial account audit ready."
+    ), summary="Sproutsocial account audit ready.")

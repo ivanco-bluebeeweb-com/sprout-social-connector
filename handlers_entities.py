@@ -48,7 +48,7 @@ async def list_profiles(ctx, params: ListProfilesParams) -> ActionResult:
     except ss.ClientFail as exc:
         return ActionResult.error(exc.payload["message"], code=exc.payload["code"])
     data = resp.get("data", []) if isinstance(resp, dict) else []
-    return ActionResult.success(ProfileList(profiles=[_profile_entity(p) for p in data])), summary="Profiles listed."
+    return ActionResult.success(ProfileList(profiles=[_profile_entity(p) for p in data]), summary="Profiles listed.")
 
 
 @chat.function(
@@ -70,7 +70,7 @@ async def list_messages(ctx, params: ListMessagesParams) -> ActionResult:
         Message(id=str(m.get("message_id", "")), text=m.get("text", ""),
                 created_time=m.get("created_time", ""), perma_link=m.get("perma_link", ""))
         for m in data
-    ])), summary="Messages listed."
+    ]), summary="Messages listed.")
 
 
 @chat.function(
@@ -93,7 +93,7 @@ async def create_outgoing_message(ctx, params: CreateOutgoingMessageParams) -> A
     except ss.ClientFail as exc:
         return ActionResult.error(exc.payload["message"], code=exc.payload["code"])
     data = m.get("data", {}) if isinstance(m, dict) else {}
-    return ActionResult.success(OutgoingMessageResult(id=str(data.get("outgoing_message_id", "")), status=data.get("status", ""))), summary="Outgoing message created."
+    return ActionResult.success(OutgoingMessageResult(id=str(data.get("outgoing_message_id", "")), status=data.get("status", "")), summary="Outgoing message created.")
 
 
 @chat.function(
@@ -109,7 +109,7 @@ async def delete_outgoing_message(ctx, params: DeleteOutgoingMessageParams) -> A
         await ss.request(ctx, conn, "DELETE", f"/{conn['customer_id']}/publishing/{params.message_id}", action="delete outgoing message")
     except ss.ClientFail as exc:
         return ActionResult.error(exc.payload["message"], code=exc.payload["code"])
-    return ActionResult.success(DeleteResult(deleted=True, id=params.message_id)), summary="Outgoing message deleted."
+    return ActionResult.success(DeleteResult(deleted=True, id=params.message_id), summary="Outgoing message deleted.")
 
 
 @chat.function(
@@ -128,7 +128,7 @@ async def list_tags(ctx, params: ListTagsParams) -> ActionResult:
     data = resp.get("data", []) if isinstance(resp, dict) else []
     return ActionResult.success(TagList(tags=[
         Tag(tag_id=t.get("tag_id", 0), text=t.get("text", ""), color=t.get("color", "")) for t in data
-    ])), summary="Tags listed."
+    ]), summary="Tags listed.")
 
 
 @chat.function(
@@ -148,7 +148,7 @@ async def create_tag(ctx, params: CreateTagParams) -> ActionResult:
     except ss.ClientFail as exc:
         return ActionResult.error(exc.payload["message"], code=exc.payload["code"])
     data = t.get("data", {}) if isinstance(t, dict) else {}
-    return ActionResult.success(TagCreateResult(tag_id=data.get("tag_id", 0), text=data.get("text", params.text))), summary="Tag created."
+    return ActionResult.success(TagCreateResult(tag_id=data.get("tag_id", 0), text=data.get("text", params.text)), summary="Tag created.")
 
 
 @chat.function(
@@ -175,4 +175,4 @@ async def get_profile_analytics(ctx, params: GetProfileAnalyticsParams) -> Actio
                      metric_values=r.get("metrics", {}))
         for r in data
     ]
-    return ActionResult.success(AnalyticsReport(rows=rows)), summary="Profile analytics retrieved."
+    return ActionResult.success(AnalyticsReport(rows=rows), summary="Profile analytics retrieved.")
