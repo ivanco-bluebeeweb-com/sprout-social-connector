@@ -26,8 +26,7 @@ import handlers_connection as h
 
 def _settings_button() -> ui.UINode:
     return ui.Button(
-        "App settings", variant="secondary", size="sm", full_width=True,
-        icon="settings", on_click=ui.Call("__panel__sproutsocial_settings"),
+        "App settings", variant="secondary", size="sm", icon="settings", on_click=ui.Call("__panel__sproutsocial_settings"),
     )
 
 
@@ -66,10 +65,14 @@ def _help_modal() -> ui.UINode:
 
 
 def _connect_form() -> ui.UINode:
-    return ui.Form(
-        submit_label="Connect Sprout Social",
-        action=ui.Call("connect_sproutsocial"),
-        children=[
+    return ui.Stack(direction="v", gap=2, children=[
+        ui.Button("Connect Sprout Social (OAuth 2.0)", variant="primary", size="sm", icon="login"),
+        ui.Divider(),
+        ui.Text("Or connect via API Token", variant="caption"),
+        ui.Form(
+            submit_label="Connect Sprout Social (Token)",
+            action=ui.Call("connect_sproutsocial"),
+            children=[
             ui.Stack(direction="v", gap=3, children=[
                 ui.Stack(direction="v", gap=1, children=[
                     ui.Text("Account label", variant="label"),
@@ -82,6 +85,7 @@ def _connect_form() -> ui.UINode:
             ]),
         ],
     )
+    ])
 
 
 @ext.panel("sproutsocial_sidebar", slot="left")
