@@ -715,5 +715,29 @@
       "max_bytes": 16384,
       "scope": "user"
     }
-  ]
+  ],
+  "pricing": {
+    "model": "per_action",
+    "currency": "credits",
+    "monthly_price": 0,
+    "free_tools": [
+      "connect_sproutsocial",
+      "disconnect_sproutsocial",
+      "list_connections"
+    ],
+    "tool_prices": {
+      "connect_sproutsocial": 0,
+      "disconnect_sproutsocial": 0,
+      "list_connections": 0,
+      "list_profiles": 8,
+      "list_messages": 8,
+      "create_outgoing_message": 16,
+      "delete_outgoing_message": 16,
+      "list_tags": 8,
+      "create_tag": 16,
+      "get_profile_analytics": 8,
+      "audit_sproutsocial_account": 20
+    },
+    "notes": "Standard platform scale {0, 8, 16, 20, 40}. 0 = access setup and harmless discovery. 8 = read/list/search. 16 = standard single mutation/CRUD. 20 = bulk or heavy audit operation."
+  }
 }
